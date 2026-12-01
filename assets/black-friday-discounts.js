@@ -4,12 +4,47 @@
     const preview = root.dataset.preview === "true" || new URLSearchParams(window.location.search).get("bf-preview") === "1";
     const startsAt = Date.parse(root.dataset.startAt || "");
     const endsAt = Date.parse(root.dataset.endAt || "");
-    const now = Date.now();
+    root.dataset.discountsInitialized = "true";
+    const campaignIsActive = () => preview || (Date.now() >= startsAt && Date.now() < endsAt);
     const clock = root.querySelector("[data-black-friday-clock]");
     const clockStartsAt = Date.parse(root.dataset.clockStartAt || "");
-    if (clock && (preview || now >= clockStartsAt)) clock.hidden = false;
-    if (!preview && !(now >= startsAt && now < endsAt)) return;
-    root.dataset.discountsInitialized = "true";
+    const countdown = clock?.querySelector("[data-black-friday-clock-countdown]");
+    const campaignDay = (timestamp) => {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Sao_Paulo",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+      }).formatToParts(timestamp);
+      const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      return Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day)) / 86400000;
+    };
+    const updateClock = () => {
+      if (!root.isConnected) return;
+      const now = Date.now();
+      if (clock) clock.hidden = !(preview || (now >= clockStartsAt && now < endsAt));
+      if (countdown && Number.isFinite(endsAt)) {
+        const daysLeft = Math.max(0, campaignDay(endsAt - 1) - campaignDay(now));
+        if (daysLeft > 1) countdown.textContent = countdown.dataset.days.replace("[count]", String(daysLeft));
+        else countdown.textContent = daysLeft === 1 ? countdown.dataset.day : countdown.dataset.lastDay;
+      }
+      if (!preview && now >= endsAt) {
+        const coupon = root.querySelector("[data-black-friday-coupon]");
+        if (coupon) {
+          coupon.open = false;
+          coupon.hidden = true;
+        }
+        const backdrop = root.querySelector("[data-black-friday-coupon-backdrop]");
+        if (backdrop) backdrop.hidden = true;
+        document.querySelector("[data-black-friday-cart-slot]")?.replaceChildren();
+        return;
+      }
+      const remaining = endsAt - now;
+      const delay = remaining > 0 ? Math.min(60000, remaining) : 60000;
+      window.setTimeout(updateClock, delay);
+    };
+    updateClock();
+    if (!campaignIsActive()) return;
 
     const getDiscountStage = (count) => Math.min(4, Math.max(0, Math.floor(Number(count)) || 0));
     const cartCard = root.querySelector("[data-black-friday-cart-card]");
@@ -19,6 +54,10 @@
         const header = document.querySelector("[data-site-header]");
         const slot = header?.querySelector("[data-black-friday-cart-slot]");
         if (!root.isConnected || !slot) return;
+        if (!campaignIsActive()) {
+          slot.replaceChildren();
+          return;
+        }
 
         const stage = getDiscountStage(header.dataset.cartItemCount);
         const card = cartCard.content.cloneNode(true);

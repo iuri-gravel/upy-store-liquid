@@ -74,6 +74,12 @@
     }
   },
   "black_friday": {
+    "clock": {
+      "label": "Black Friday ends",
+      "days_left": "{{ count }} days left",
+      "day_left": "1 day left",
+      "last_day": "Last day"
+    },
     "coupon": {
       "tab": "OFFER",
       "eyebrow": "BLACK FRIDAY UPY",

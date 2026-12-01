@@ -74,6 +74,12 @@
     }
   },
   "black_friday": {
+    "clock": {
+      "label": "Fim da Black Friday",
+      "days_left": "Faltam {{ count }} dias",
+      "day_left": "Falta 1 dia",
+      "last_day": "Último dia"
+    },
     "coupon": {
       "tab": "CUPOM",
       "eyebrow": "BLACK FRIDAY UPY",

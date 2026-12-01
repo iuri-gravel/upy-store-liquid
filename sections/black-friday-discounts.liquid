@@ -6,13 +6,25 @@
   data-clock-start-at="{{ section.settings.clock_start_at | escape }}"
   data-preview="{% if request.design_mode %}true{% else %}false{% endif %}"
 >
-  <div class="bf-popup__clock" data-black-friday-clock aria-hidden="true" hidden>
+  <div class="bf-popup__clock" data-black-friday-clock hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle class="bf-popup__clock-face" cx="12" cy="12" r="9.25" />
       <path class="bf-popup__clock-hand" d="M12 12V7.3M12 12l3.6 2.1" />
       <g class="bf-popup__clock-second"><path d="M12 12V4.5" /></g>
       <circle class="bf-popup__clock-pin" cx="12" cy="12" r="1" />
     </svg>
+    <div class="bf-popup__clock-copy">
+      <span class="bf-popup__clock-label">{{ 'black_friday.clock.label' | t | escape }}</span>
+      <span
+        class="bf-popup__clock-countdown"
+        data-black-friday-clock-countdown
+        data-days="{{ 'black_friday.clock.days_left' | t: count: '[count]' | escape }}"
+        data-day="{{ 'black_friday.clock.day_left' | t | escape }}"
+        data-last-day="{{ 'black_friday.clock.last_day' | t | escape }}"
+        role="timer"
+        aria-live="off"
+      ></span>
+    </div>
   </div>
   <template data-black-friday-cart-card>
     {% render 'black-friday-cart-progress' %}
@@ -89,13 +101,15 @@
     z-index: 49;
     bottom: calc(1.25rem + env(safe-area-inset-bottom));
     left: 50%;
-    display: grid;
-    width: 3.5rem;
-    height: 3.5rem;
-    place-items: center;
+    display: flex;
+    min-height: 3.5rem;
+    max-width: calc(100vw - 9.5rem);
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.9rem;
     transform: translateX(-50%);
     border: 1px solid rgb(255 255 255 / 24%);
-    border-radius: 50%;
+    border-radius: 999px;
     background: var(--upy-accent);
     color: #fff;
     box-shadow: 0 0.25rem 0.9rem rgb(0 0 0 / 22%);
@@ -105,7 +119,26 @@
     display: block;
     width: 1.9rem;
     height: 1.9rem;
+    flex: 0 0 auto;
     overflow: visible;
+  }
+
+  .bf-popup__clock-copy {
+    display: grid;
+    gap: 0.1rem;
+    line-height: 1.3;
+  }
+
+  .bf-popup__clock-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .bf-popup__clock-countdown {
+    font-size: 0.8rem;
+    font-weight: 600;
   }
 
   .bf-popup__clock-face,
@@ -390,8 +423,9 @@
   @media (max-width: 680px) {
     .bf-popup__clock {
       bottom: calc(1rem + env(safe-area-inset-bottom));
-      width: 3.25rem;
-      height: 3.25rem;
+      min-height: 3.25rem;
+      gap: 0.4rem;
+      padding-inline: 0.7rem;
     }
 
     .bf-popup__clock svg {
@@ -462,7 +496,7 @@
     { "type": "checkbox", "id": "enabled", "label": "t:sections.black_friday_discounts_enabled", "default": true },
     { "type": "text", "id": "start_at", "label": "t:sections.black_friday_discounts_start_at", "info": "t:sections.black_friday_discounts_date_info", "default": "2026-11-19T00:00:00-03:00" },
     { "type": "text", "id": "clock_start_at", "label": "t:sections.black_friday_clock_start_at", "info": "t:sections.black_friday_discounts_date_info", "default": "2026-11-19T00:00:00-03:00" },
-    { "type": "text", "id": "end_at", "label": "t:sections.black_friday_discounts_end_at", "info": "t:sections.black_friday_discounts_date_info", "default": "2026-12-01T00:00:00-03:00" }
+    { "type": "text", "id": "end_at", "label": "t:sections.black_friday_discounts_end_at", "info": "t:sections.black_friday_discounts_date_info", "default": "2026-12-06T00:00:00-03:00" }
   ],
   "presets": [{ "name": "t:sections.black_friday_discounts" }]
 }
