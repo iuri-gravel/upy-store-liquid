@@ -36,7 +36,7 @@
     endif
   endif
 
-  assign category_banner_entry = metaobjects.category_banner.values.first
+  assign category_banner_entry = metaobjects['category_banner']['category-banner-qcvtahjf']
   assign category_banner_field = category_banner_entry[collection.handle]
   assign category_banner_image = category_banner_field.value
   assign category_banner_alt = category_banner_image.alt | default: collection.title | escape
