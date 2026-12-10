@@ -39,6 +39,7 @@
   assign category_banner_entry = metaobjects.category_banner.values.first
   assign category_banner_field = category_banner_entry[collection.handle]
   assign category_banner_image = category_banner_field.value
+  assign category_banner_alt = category_banner_image.alt | default: collection.title | escape
 %}
 
 <section class="main-collection{% if is_curated_collection_page %} main-collection--collection-index{% endif %}"{% unless is_curated_collection_page %} data-home-launches data-collection-colors{% endunless %} data-section-id="{{ section.id }}" style="--collection-columns: {{ section.settings.desktop_columns }}; --curated-columns: {{ curated_collection_columns }};">
@@ -48,7 +49,7 @@
         class: 'main-collection__banner-image',
         widths: '750, 1100, 1500, 2000, 2560',
         sizes: '100vw',
-        alt: category_banner_image.alt | default: collection.title | escape,
+        alt: category_banner_alt,
         loading: 'eager',
         decoding: 'async'
       }}
